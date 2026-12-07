@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio object tests</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 56rem; padding: 0 1rem; color: #1d1d1f; }
+    h1 { font-size: 1.25rem; margin: 0 0 0.25rem; }
+    #summary { margin: 0 0 1.5rem; }
+    h2 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; vertical-align: top; padding: 0.375rem 0.5rem; border-bottom: 1px solid #d2d2d7; }
+    th { font-weight: 600; }
+    td.result { white-space: nowrap; width: 4.5rem; font-weight: 600; }
+    .pass { color: #1a7f37; }
+    .fail { color: #b3261e; }
+    .detail { color: #5c5c63; font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <h1>Portfolio object tests</h1>
+  <p id="summary"></p>
+  <div id="results"></div>
+
+  <script src="models.js"></script>
+  <script src="view.js"></script>
+  <script>
+  "use strict";
+
+  /* ---- A tiny test harness ---- */
+  const results = [];
+  function test(group, name, fn) {
+    try {
+      fn();
+      results.push({ group, name, ok: true });
+    } catch (error) {
+      results.push({ group, name, ok: false, detail: error.message });
+    }
+  }
+  function assertEqual(actual, expected, what = "value") {
+    const a = JSON.stringify(actual);
+    const e = JSON.stringify(expected);
+    if (a !== e) throw new Error(`${what}: expected ${e}, got ${a}`);
+  }
+  function assertThrows(fn, ErrorType) {
+    try {
+      fn();
+    } catch (error) {
+      if (!(error instanceof ErrorType)) {
+        throw new Error(`expected ${ErrorType.name}, got ${error.constructor.name}: ${error.message}`);
+      }
+      return error;
+    }
+    throw new Error(`expected ${ErrorType.name}, but nothing was thrown`);
+  }
+
+  /* ---- Shared sample data ---- */
+  const school = { title: "HUFS", subtitle: "B.S. Computer Engineering", start: "2023.03" };
+  const sampleProjects = () => ProjectList.fromData([
+    { name: "Shell", year: 2025, tags: ["C", "Linux"] },
+    { name: "Packet sniffer", year: 2026, tags: ["C", "Networking"] },
+    { name: "Crackme notes", year: 2025, tags: ["Reversing"] },
+  ]);
+  const names = (projects) => projects.map((p) => p.name);
+  const titles = (timeline) => timeline.entries.map((e) => e.title);
+
+  /* ---- 1. Normal cases ---- */
+  test("Normal", "YearMonth reads and prints YYYY.MM", () => {
+    assertEqual(YearMonth.parse("2023.03").toString(), "2023.03");
+  });
+  test("Normal", "Ongoing entry shows \"start – now\"", () => {
+    assertEqual(new TimelineEntry(school).periodLabel, "2023.03 – now");
+  });
+  test("Normal", "Finished entry shows \"start – end\"", () => {
+    const intern = new TimelineEntry({ title: "Intern", start: "2025.07", end: "2025.08" });
+    assertEqual(intern.periodLabel, "2025.07 – 2025.08");
+  });
+  test("Normal", "Timeline puts ongoing first, then newer starts", () => {
+    const timeline = Timeline.fromData([
+      { title: "Old job", start: "2020.01", end: "2021.01" },
+      school,
+      { title: "Newer finished", start: "2024.01", end: "2024.06" },
+    ]);
+    assertEqual(titles(timeline), ["HUFS", "Newer finished", "Old job"]);
+  });
+  test("Normal", "Projects are newest year first", () => {
+    assertEqual(names(sampleProjects().visible), ["Packet sniffer", "Shell", "Crackme notes"]);
+  });
+  test("Normal", "filterBy(\"C\") shows only C projects", () => {
+    const list = sampleProjects().filterBy("C");
+    assertEqual(names(list.visible), ["Packet sniffer", "Shell"]);
+  });
+
+  /* ---- 2. Edge and exception cases ---- */
+  test("Edge / exception", "Month 13 is rejected", () => {
+    assertThrows(() => YearMonth.parse("2023.13"), RangeError);
+  });
+  test("Edge / exception", "Wrong date format (2023-03) is rejected", () => {
+    assertThrows(() => YearMonth.parse("2023-03"), TypeError);
+  });
+  test("Edge / exception", "Blank title is rejected", () => {
+    assertThrows(() => new TimelineEntry({ title: "   ", start: "2023.03" }), TypeError);
+  });
+  test("Edge / exception", "End before start is rejected", () => {
+    assertThrows(() => new TimelineEntry({ title: "X", start: "2024.05", end: "2024.04" }), RangeError);
+  });
+  test("Edge / exception", "Start and end in the same month is allowed", () => {
+    const short = new TimelineEntry({ title: "Hackathon", start: "2025.11", end: "2025.11" });
+    assertEqual(short.periodLabel, "2025.11 – 2025.11");
+  });
+  test("Edge / exception", "Non-https project link is rejected", () => {
+    assertThrows(() => new Project({ name: "X", year: 2025, url: "javascript:alert(1)" }), TypeError);
+  });
+  test("Edge / exception", "Tags are trimmed, blanks and repeats dropped", () => {
+    const project = new Project({ name: "X", year: 2025, tags: [" C ", "C", "", "Linux"] });
+    assertEqual(project.tags, ["C", "Linux"]);
+  });
+  test("Edge / exception", "Unknown tag is rejected", () => {
+    assertThrows(() => sampleProjects().filterBy("Rust"), RangeError);
+  });
+  test("Edge / exception", "Empty project list has no tags and nothing visible", () => {
+    const list = ProjectList.fromData([]);
+    assertEqual(list.tags, []);
+    assertEqual(list.visible, []);
+  });
+
+  /* ---- 3. State is kept on bad requests ---- */
+  test("State preserved", "Adding a non-entry leaves the timeline unchanged", () => {
+    const timeline = Timeline.fromData([school]);
+    assertThrows(() => timeline.add({ title: "fake", start: "2024.01" }), TypeError);
+    assertEqual(titles(timeline), ["HUFS"]);
+  });
+  test("State preserved", "One bad item means no timeline is built (all or nothing)", () => {
+    assertThrows(() => Timeline.fromData([school, { title: "", start: "2024.01" }]), TypeError);
+  });
+  test("State preserved", "Changing the returned list does not change the timeline", () => {
+    const timeline = Timeline.fromData([school]);
+    timeline.entries.pop();
+    assertEqual(timeline.size, 1);
+  });
+  test("State preserved", "Entries cannot be edited after they are made", () => {
+    const entry = new TimelineEntry(school);
+    try { entry.title = "Changed"; } catch (ignored) { /* strict mode throws on a getter-only property */ }
+    assertEqual(entry.title, "HUFS");
+  });
+  test("State preserved", "Unknown tag keeps the current filter", () => {
+    const list = sampleProjects().filterBy("Linux");
+    assertThrows(() => list.filterBy("Rust"), RangeError);
+    assertEqual(list.activeTag, "Linux");
+    assertEqual(names(list.visible), ["Shell"]);
+  });
+  test("State preserved", "clearFilter restores the full list in the original order", () => {
+    const list = sampleProjects();
+    const before = names(list.visible);
+    list.filterBy("Reversing").clearFilter();
+    assertEqual(list.activeTag, null);
+    assertEqual(names(list.visible), before);
+  });
+
+  /* ---- 4. Extension ---- */
+  test("Extension", "A new current job goes to the top without touching HTML", () => {
+    const timeline = Timeline.fromData([school]);
+    timeline.add(new TimelineEntry({ title: "Company", subtitle: "Engineer", start: "2027.01" }));
+    assertEqual(titles(timeline), ["Company", "HUFS"]);
+  });
+  test("Extension", "A project with a new tag adds that tag to the filter", () => {
+    const list = sampleProjects();
+    list.add(new Project({ name: "Fuzzer", year: 2026, tags: ["Rust"] }));
+    assertEqual(list.tags, ["C", "Linux", "Networking", "Reversing", "Rust"]);
+    assertEqual(names(list.filterBy("Rust").visible), ["Fuzzer"]);
+  });
+  test("Extension", "View: clicking a tag button filters, \"All\" restores", () => {
+    const timelineEl = document.createElement("ol");
+    const filterEl = document.createElement("div");
+    const projectsEl = document.createElement("div");
+    const view = new PortfolioView({
+      timeline: Timeline.fromData([school]),
+      projects: sampleProjects(),
+      timelineEl, filterEl, projectsEl,
+    });
+    view.render();
+    assertEqual(projectsEl.querySelectorAll(".entry").length, 3, "cards at start");
+
+    const button = (label) => [...filterEl.querySelectorAll("button")].find((b) => b.textContent === label);
+    button("Reversing").click();
+    assertEqual(projectsEl.querySelectorAll(".entry").length, 1, "cards after Reversing");
+    assertEqual(button("Reversing").getAttribute("aria-pressed"), "true", "Reversing pressed");
+
+    button("All").click();
+    assertEqual(projectsEl.querySelectorAll(".entry").length, 3, "cards after All");
+    assertEqual(button("All").getAttribute("aria-pressed"), "true", "All pressed");
+  });
+  test("Extension", "View: data text is shown as text, not markup", () => {
+    const projectsEl = document.createElement("div");
+    const view = new PortfolioView({
+      timeline: Timeline.fromData([school]),
+      projects: ProjectList.fromData([{ name: "<b>bold</b>", year: 2025 }]),
+      timelineEl: document.createElement("ol"),
+      filterEl: document.createElement("div"),
+      projectsEl,
+    });
+    view.render();
+    assertEqual(projectsEl.querySelector("b"), null, "no <b> element");
+    assertEqual(projectsEl.querySelector(".entry-title").textContent, "<b>bold</b>");
+  });
+
+  /* ---- Report ---- */
+  const passed = results.filter((r) => r.ok).length;
+  document.getElementById("summary").textContent = `${passed} of ${results.length} passed`;
+  document.getElementById("summary").className = passed === results.length ? "pass" : "fail";
+
+  const out = document.getElementById("results");
+  for (const group of [...new Set(results.map((r) => r.group))]) {
+    const h2 = document.createElement("h2");
+    h2.textContent = group;
+    const table = document.createElement("table");
+    table.innerHTML = "<thead><tr><th>Case</th><th>Result</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+    for (const r of results.filter((x) => x.group === group)) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td");
+      name.textContent = r.name;
+      if (!r.ok) {
+        const detail = document.createElement("div");
+        detail.className = "detail";
+        detail.textContent = r.detail;
+        name.append(detail);
+      }
+      const result = document.createElement("td");
+      result.className = `result ${r.ok ? "pass" : "fail"}`;
+      result.textContent = r.ok ? "PASS" : "FAIL";
+      tr.append(name, result);
+      tbody.append(tr);
+    }
+    table.append(tbody);
+    out.append(h2, table);
+  }
+  </script>
+</body>
+</html>

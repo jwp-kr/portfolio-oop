@@ -144,6 +144,37 @@
       display: inline-block;
       padding: 0.5rem 0;
     }
+
+    /* Project tag filter: one tag at a time, "All" clears it. */
+    .filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 1.25rem;
+    }
+    .filter[hidden] { display: none; }
+    .filter button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .filter button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+    .error { color: #b3261e; }
+    @media (prefers-color-scheme: dark) {
+      .error { color: #f2b8b5; }
+    }
   </style>
 </head>
 <body>
@@ -178,38 +209,19 @@
       </div>
     </header>
 
-    <!-- Education and work history, newest first. -->
+    <!--
+      The timeline and projects are drawn by view.js from data.js.
+      To add an entry, edit data.js, not this file.
+    -->
     <section aria-label="Education and experience">
-      <ol class="timeline">
-        <!--
-          Copy this block for a job. Put it above older entries.
-
-        <li>
-          <span class="when">2027 – now</span>
-          <p>Company name</p>
-          <p class="muted">Role</p>
-        </li>
-        -->
-        <li>
-          <span class="when">2023 – now</span>
-          <p>Hankuk University of Foreign Studies</p>
-          <p class="muted">B.S. Computer Engineering</p>
-        </li>
-      </ol>
+      <ol class="timeline" id="timeline"></ol>
+      <noscript><p>Timeline needs JavaScript. See <a href="https://github.com/jwp-kr">GitHub</a>.</p></noscript>
     </section>
 
     <section aria-labelledby="h-projects">
       <h2 id="h-projects">Projects</h2>
-      <!--
-        Copy this block for each project.
-
-      <div class="entry">
-        <p class="entry-title"><a href="https://github.com/jwp-kr/REPO">Project name</a></p>
-        <p>One or two plain sentences: what it does and what you learned building it.</p>
-        <p class="muted">C · 2026</p>
-      </div>
-      -->
-      <p>In progress. Code so far is on <a href="https://github.com/jwp-kr">GitHub</a>.</p>
+      <div class="filter" id="project-filter" role="group" aria-label="Filter projects by tag" hidden></div>
+      <div id="project-list"></div>
     </section>
 
     <section aria-labelledby="h-contact">
@@ -220,5 +232,11 @@
       </ul>
     </section>
   </main>
+
+  <!-- Order matters: objects, then data, then the view, then startup. -->
+  <script src="models.js"></script>
+  <script src="data.js"></script>
+  <script src="view.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
