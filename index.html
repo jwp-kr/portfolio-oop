@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jeongwon Park</title>
+  <meta name="description" content="Jeongwon Park, computer engineering student at Hankuk University of Foreign Studies.">
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #5c5c63;
+      --link: #0b57d0;
+      --rule: #8e8e93;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121214;
+        --ink: #ececf0;
+        --muted: #a3a3ab;
+        --link: #8ab4f8;
+        --rule: #6c6c73;
+      }
+    }
+    /* Increase Contrast: secondary text becomes primary, links and rules get stronger. */
+    @media (prefers-contrast: more) {
+      :root { --muted: var(--ink); --rule: var(--ink); --link: #083f99; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root { --link: #b6d0fb; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.55;
+    }
+
+    .page {
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: 4rem 1rem;
+    }
+    @media (min-width: 640px) {
+      .page { padding: 6rem 2rem; }
+    }
+
+    /* ---- Packet header: the one signature element ---- */
+    .packet {
+      margin: 0 0 3rem;
+      font-family: var(--mono);
+    }
+    .ruler,
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(32, 1fr);
+    }
+    .ruler {
+      font-size: 0.6875rem;
+      line-height: 1.3;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .ruler span { text-align: center; }
+    .fields {
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin-top: 0.25rem;
+    }
+    .field {
+      background: var(--bg);
+      grid-column: span var(--bits);
+      padding: 0.375rem 0.5rem 0.625rem;
+      text-align: center;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .field .nowrap { white-space: nowrap; }
+    /* Small field name in the top-left corner, like an RFC header field. */
+    .field .label {
+      display: block;
+      text-align: left;
+      font-size: 0.6875rem;
+      color: var(--muted);
+      margin-bottom: 0.125rem;
+    }
+    .field h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 0.5rem 0;
+    }
+    @media (min-width: 640px) {
+      .field { font-size: 0.875rem; }
+      .field h1 { font-size: 1.75rem; }
+    }
+
+    /* ---- Plain content below ---- */
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+    }
+    p { margin: 0; }
+
+    section + section { margin-top: 2.5rem; }
+
+    .muted { color: var(--muted); }
+
+    ol, ul { list-style: none; margin: 0; padding: 0; }
+
+    .timeline li + li { margin-top: 1.25rem; }
+    .when {
+      display: block;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9375rem;
+    }
+
+    .entry + .entry { margin-top: 1.25rem; }
+    .entry-title { font-weight: 600; }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+
+    .links a {
+      display: inline-block;
+      padding: 0.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <!--
+      Drawn like an RFC packet header diagram. The ruler counts bits 0-31;
+      each field's width is set with --bits, and every row must add up to 32.
+    -->
+    <header class="packet" aria-label="Profile">
+      <div class="ruler" aria-hidden="true">
+        <span>0</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span>1</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span>2</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span>3</span><span></span>
+      </div>
+      <div class="ruler" aria-hidden="true">
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+        <span>0</span><span>1</span>
+      </div>
+      <div class="fields">
+        <div class="field" style="--bits: 32">
+          <span class="label" aria-hidden="true">name</span>
+          <h1>Jeongwon Park</h1>
+        </div>
+
+        <div class="field" style="--bits: 32">
+          <span class="label" aria-hidden="true">interests</span>
+          <p><span class="nowrap">Systems programming</span> · <span class="nowrap">Software engineering</span> · <span class="nowrap">Security (network, reversing)</span></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Education and work history, newest first. -->
+    <section aria-label="Education and experience">
+      <ol class="timeline">
+        <!--
+          Copy this block for a job. Put it above older entries.
+
+        <li>
+          <span class="when">2027 – now</span>
+          <p>Company name</p>
+          <p class="muted">Role</p>
+        </li>
+        -->
+        <li>
+          <span class="when">2023 – now</span>
+          <p>Hankuk University of Foreign Studies</p>
+          <p class="muted">B.S. Computer Engineering</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-projects">
+      <h2 id="h-projects">Projects</h2>
+      <!--
+        Copy this block for each project.
+
+      <div class="entry">
+        <p class="entry-title"><a href="https://github.com/jwp-kr/REPO">Project name</a></p>
+        <p>One or two plain sentences: what it does and what you learned building it.</p>
+        <p class="muted">C · 2026</p>
+      </div>
+      -->
+      <p>In progress. Code so far is on <a href="https://github.com/jwp-kr">GitHub</a>.</p>
+    </section>
+
+    <section aria-labelledby="h-contact">
+      <h2 id="h-contact">Contact</h2>
+      <ul class="links">
+        <li><a href="https://github.com/jwp-kr">github.com/jwp-kr</a></li>
+        <!-- <li><a href="mailto:you@example.com">you@example.com</a></li> -->
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
