@@ -10,7 +10,11 @@
  */
 const PORTFOLIO_DATA = {
   timeline: [
+    // Still going (shows "2027.01 – now"):
     // { title: "Company name", subtitle: "Role", start: "2027.01" },
+    //
+    // Finished (shows "2025.07 – 2025.08"; end must not be before start):
+    // { title: "Company name", subtitle: "Intern", start: "2025.07", end: "2025.08" },
     {
       title: "Hankuk University of Foreign Studies",
       subtitle: "B.S. Computer Engineering",
